@@ -2,12 +2,12 @@
   "main": {
     "name": "TigoMeNote",
     "id": "com.tigomenote.app",
-    "version": "0.11.63",
-    "code": 11063,
-    "url": "https://tigomenote.com/dl/TigoMeNote.apk?v=0.11.63",
-    "github": "https://github.com/sensengutierrez/TigoMeNote/releases/download/main-v0.11.63/TigoMeNote.apk",
-    "size": 5923278,
-    "sha256": "a31bf91cfc537385a1d0241b5923b654194ac45e35414ded39eaed3108744490",
+    "version": "0.11.64",
+    "code": 11064,
+    "url": "https://tigomenote.com/dl/TigoMeNote.apk?v=0.11.64",
+    "github": "https://github.com/sensengutierrez/TigoMeNote/releases/download/main-v0.11.64/TigoMeNote.apk",
+    "size": 5980885,
+    "sha256": "e9641a69e3c23d62a1b2defa6919c154cf00b84685ca9b7517dd92122dd3e51b",
     "date": "2026-12-09"
   },
   "chat": {
@@ -24,12 +24,12 @@
   "tigo": {
     "name": "TigoMeNote",
     "id": "com.tigomenote.app",
-    "version": "0.11.63",
-    "code": 11063,
-    "url": "https://tigomenote.com/dl/TigoMeNote.apk?v=0.11.63",
-    "github": "https://github.com/sensengutierrez/TigoMeNote/releases/download/main-v0.11.63/TigoMeNote.apk",
-    "size": 5923278,
-    "sha256": "a31bf91cfc537385a1d0241b5923b654194ac45e35414ded39eaed3108744490",
+    "version": "0.11.64",
+    "code": 11064,
+    "url": "https://tigomenote.com/dl/TigoMeNote.apk?v=0.11.64",
+    "github": "https://github.com/sensengutierrez/TigoMeNote/releases/download/main-v0.11.64/TigoMeNote.apk",
+    "size": 5980885,
+    "sha256": "e9641a69e3c23d62a1b2defa6919c154cf00b84685ca9b7517dd92122dd3e51b",
     "date": "2026-12-09",
     "moved": "main"
   }
