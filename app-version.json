@@ -13,12 +13,12 @@
   "chat": {
     "name": "TigoMeNote Chat",
     "id": "com.tigomenote.chat",
-    "version": "0.11.63",
-    "code": 11063,
-    "url": "https://tigomenote.com/dl/TigoMeNoteChat.apk?v=0.11.63",
-    "github": "https://github.com/sensengutierrez/TigoMeNote/releases/download/chat-v0.11.63/TigoMeNoteChat.apk",
-    "size": 6070734,
-    "sha256": "c8b0b8b533565574895b9e29aab38a1fc76e553f883aa9badde4bd6945ff758f",
+    "version": "0.11.64",
+    "code": 11064,
+    "url": "https://tigomenote.com/dl/TigoMeNoteChat.apk?v=0.11.64",
+    "github": "https://github.com/sensengutierrez/TigoMeNote/releases/download/chat-v0.11.64/TigoMeNoteChat.apk",
+    "size": 6124245,
+    "sha256": "d30de0264076fe3cadaa33a7047d7e39250fdf3f05c7f8cafd3d0c4ce6b1cb4c",
     "date": "2026-12-09"
   },
   "tigo": {
