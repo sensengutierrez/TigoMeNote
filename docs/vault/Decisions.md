@@ -167,6 +167,7 @@ updated: 2026-10-24
 | 2026-11-27 | Live: ang video ay sa YouTube / TikTok / Facebook / Twitch (link); sa atin ang player, chat at ❤️; sariling Live sa Cloudflare naka-hold | Libre at walang limit; ayaw ni Bench ng posibleng bill |
 | 2026-11-27 | Tinanggal ang sariling camera live (Cloudflare) sa app at server; link na lang ang Live | Hiling ni Bench: walang posibleng bayad |
 | 2026-12-09 | Settings → Our apps: diretsong GitHub Releases link (hindi tigomenote.com/dl) | Hiling ni Bench: "download site direct" sa GitHub |
+| 2026-12-09 | Iba pang app ni Bench sa Our apps: link na "releases/latest/download" (laging pinakabago) + GitHub API para sa version | Walang kailangang i-update sa TigoMeNote tuwing may bagong release ang ibang app |
 
 ## Bukas pa (hinihintay si Bench)
 - **Approval:** auto-active ang bagong users, o kailangan i-approve? (`REQUIRE_APPROVAL`)

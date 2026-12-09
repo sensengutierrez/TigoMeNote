@@ -1,5 +1,7 @@
 /* TigoMeNote · components/apps-list.js — Settings → "Our apps": logo, version at laki ng bawat app + diretsong ⬇ Download (GitHub Releases)
-   Galing sa app-version.json (ginagawa ng .github/workflows/apk.yml). Hindi kasama ang "tigo" (nasa loob na ng TigoMeNote).
+   TigoMeNote at Chat: galing sa app-version.json (ginagawa ng .github/workflows/apk.yml). Hindi kasama ang "tigo" (nasa loob na ng TigoMeNote).
+   Iba pang app ni Bench (0.11.64): Linis Cleaner, VideokeTana, BlueTimpla — diretsong "releases/latest/download/<file>" sa GitHub;
+     ang version at laki ay galing sa GitHub API (public, walang token); kapag walang APK sa Release → "GitHub" (page ng repo).
    Sa APK: sa loob ng app ang download at install (plugin TmnUpdate, sinusuri ang laki at SHA-256); ang app na bukas ngayon = "This app".
    Sa Android browser: diretsong GitHub link, binubuksan sa Chrome. Sa iPhone: "Android only".
    TMN_APPS_LIST.mount(el) */
@@ -10,6 +12,12 @@
   var APPS = [
     { key: "main", logo: "app-main.png", about: "Daily, Explore, photos, Safety and the Tigo game" },
     { key: "chat", logo: "app-chat.png", about: "Messages and calls" },
+  ];
+  var GH = "https://github.com/";
+  var MORE = [
+    { key: "linis", name: "Linis Cleaner", logo: "app-linis.png", about: "Storage cleaner and file organizer", repo: "sensengutierrez/linis-cleaner", file: "linis-cleaner.apk" },
+    { key: "videoke", name: "VideokeTana", logo: "app-videoketana.png", about: "Home videoke, phone as the mic", repo: "sensengutierrez/VideokeTana", file: "VideokeTana.apk" },
+    { key: "bluetimpla", name: "BlueTimpla", logo: "app-bluetimpla.png", about: "Tune any Bluetooth device", repo: "sensengutierrez/Generic-Bluetooth-device-", file: "" },
   ];
   var ua = navigator.userAgent, isAndroid = /Android/i.test(ua);
   var isIOS = /iP(hone|ad|od)/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -23,23 +31,45 @@
 
   function mount(el) {
     if (!el) return;
-    el.innerHTML = APPS.map(function (a) {
+    var row = function (a, name) {
       return '<div class="set-item app-row" data-app="' + a.key + '"><img class="app-logo" src="../assets/img/' + a.logo + '" alt="" width="44" height="44">' +
-        '<span class="set-txt"><b translate="no">' + (a.key === "chat" ? "TigoMeNote Chat" : "TigoMeNote") + '</b><span class="faint small app-meta">' + esc(a.about) + "</span>" +
+        '<span class="set-txt"><b translate="no">' + esc(name) + '</b><span class="faint small app-meta">' + esc(a.about) + "</span>" +
         '<span class="app-bar hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></span></span><span class="app-act"><span class="faint small">…</span></span></div>';
-    }).join("") +
+    };
+    el.innerHTML = APPS.map(function (a) { return row(a, a.key === "chat" ? "TigoMeNote Chat" : "TigoMeNote"); }).join("") +
+      MORE.map(function (a) { return row(a, a.name); }).join("") +
       '<a class="set-item" href="' + esc(C.apps.getPage) + '"><span class="set-ic">' + I("download", "ic-sm") + '</span><span class="set-txt"><b>All download options</b><span class="faint small">iPhone, computer and QR code</span></span><span class="set-chev">' + I("chevronR", "ic-sm") + "</span></a>";
     fetch((inApk ? C.apps.remoteVersion : C.apps.versionJson) + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (v) {
       APPS.forEach(function (a) { paint(el.querySelector('[data-app="' + a.key + '"]'), v[a.key]); });
     }).catch(function () {
-      el.querySelectorAll(".app-act").forEach(function (x) { x.innerHTML = '<span class="faint small">Offline</span>'; });
+      APPS.forEach(function (a) { el.querySelector('[data-app="' + a.key + '"] .app-act').innerHTML = '<span class="faint small">Offline</span>'; });
     });
+    MORE.forEach(function (a) { more(el.querySelector('[data-app="' + a.key + '"]'), a); });
+  }
+
+  // Iba pang app: diretsong link agad; idagdag ang version at laki kapag sumagot ang GitHub API
+  function more(row, a) {
+    var page = GH + a.repo;
+    var direct = a.file ? page + "/releases/latest/download/" + a.file : "";
+    var show = function (info) { if (info && info.url) paint(row, info); else link(row, page); };
+    show(direct ? { name: a.name, version: "", url: direct, github: direct } : null);
+    fetch("https://api.github.com/repos/" + a.repo + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (rel) {
+        if (!rel) return;
+        var apk = (rel.assets || []).filter(function (x) { return a.file ? x.name === a.file : /\.apk$/i.test(x.name); })[0];
+        if (!apk) return;
+        var ver = String(rel.tag_name || "").replace(/^[a-z]+-v?/i, "");
+        show({ name: a.name, version: ver, size: apk.size, url: apk.browser_download_url, github: apk.browser_download_url, date: (rel.published_at || "").slice(0, 10) });
+      }).catch(function () {});
+  }
+  function link(row, page) {
+    row.querySelector(".app-act").innerHTML = '<a class="btn btn-sm app-gh" href="' + esc(page) + '" target="_blank" rel="noopener">GitHub ↗</a>';
   }
 
   function paint(row, info) {
     var act = row.querySelector(".app-act"), meta = row.querySelector(".app-meta");
     if (!info || !info.url) { act.innerHTML = '<span class="faint small">Soon</span>'; return; }
-    meta.textContent = "Version " + info.version + (info.size ? " · " + mb(info.size) : "");
+    if (info.version || info.size) meta.textContent = (info.version ? "Version " + info.version : "") + (info.version && info.size ? " · " : "") + (info.size ? mb(info.size) : "");
     var isMine = inApk && row.dataset.app === MINE;
     if (isMine && (info.code || code(info.version)) <= code(C.version)) { act.innerHTML = '<span class="app-ok">✓ This app</span>'; return; }
     if (isIOS) { act.innerHTML = '<span class="faint small">Android only</span>'; return; }

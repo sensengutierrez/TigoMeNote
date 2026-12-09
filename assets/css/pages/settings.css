@@ -144,3 +144,4 @@ button.set-item:hover, a.set-item:hover { background: var(--surface-2); }
 .app-row .set-txt { min-width: 0; }
 .app-row .app-meta { overflow-wrap: anywhere; white-space: normal; overflow: visible; text-overflow: clip; }
 @media (max-width: 420px) { .app-dl { padding-inline: 12px; } }
+.app-gh { white-space: nowrap; }
