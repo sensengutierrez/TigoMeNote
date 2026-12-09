@@ -132,3 +132,15 @@ button.set-item:hover, a.set-item:hover { background: var(--surface-2); }
 .wl-chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .wl-chips .chip.on { background: var(--ink); color: var(--ink-text); border-color: var(--ink); }
 .wl-tip { margin: 0; }
+
+/* ---------- Our apps (components/apps-list.js) ---------- */
+.app-row { cursor: default; }
+.app-logo { flex: none; width: 44px; height: 44px; border-radius: 12px; object-fit: cover; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.app-act { flex: none; display: flex; align-items: center; }
+.app-dl { white-space: nowrap; }
+.app-ok { font-size: 13px; font-weight: 650; color: var(--ok, #16a34a); white-space: nowrap; }
+.app-bar { display: block; height: 5px; margin-top: 6px; border-radius: 5px; background: var(--line); overflow: hidden; }
+.app-bar i { display: block; height: 100%; width: 2%; background: var(--accent); transition: width .2s; }
+.app-row .set-txt { min-width: 0; }
+.app-row .app-meta { overflow-wrap: anywhere; white-space: normal; overflow: visible; text-overflow: clip; }
+@media (max-width: 420px) { .app-dl { padding-inline: 12px; } }
