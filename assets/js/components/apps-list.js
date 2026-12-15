@@ -25,7 +25,7 @@
     { key: "pos", name: "POS", logo: "app-pos.png", about: "Simple store POS, works offline", repo: "sensengutierrez/tindahan-pos", dl: [{ os: "android", file: "POS.apk" }] },
     { key: "agent", name: "Agent Editor", logo: "app-agenteditor.png", about: "AI video editor for TikTok and Reels", repo: "sensengutierrez/tiktok-ig-video-agent", tag: "apk-latest", dl: [{ os: "android", file: "agent-editor.apk" }] },
     { key: "booster", name: "Game Booster", logo: "app-gamebooster.png", about: "Faster games on older Windows PCs", repo: "sensengutierrez/game-booster", dl: [{ os: "windows", match: /-win-x64\.zip$/i }] },
-    { key: "bluetimpla", name: "BlueTimpla", logo: "app-bluetimpla.png", about: "Tune any Bluetooth device", repo: "sensengutierrez/Generic-Bluetooth-device-", dl: [] },
+    { key: "bluetimpla", name: "BlueTimpla", logo: "app-bluetimpla.png", about: "Tune any Bluetooth device", repo: "sensengutierrez/Generic-Bluetooth-device-", dl: [], os: ["android"] },
   ];
   var ua = navigator.userAgent, isAndroid = /Android/i.test(ua);
   var isIOS = /iP(hone|ad|od)/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -39,9 +39,15 @@
 
   function mount(el) {
     if (!el) return;
+    // 📱 Phone (Android) / 💻 PC (Windows): kung saan gagana ang app
+    var plat = function (a) {
+      var os = a.os || (a.dl ? a.dl.map(function (d) { return d.os; }) : ["android"]);
+      return '<span class="app-plats">' + (os.indexOf("android") >= 0 ? '<span class="app-plat" title="Android phone or tablet">📱 Phone</span>' : "") +
+        (os.indexOf("windows") >= 0 ? '<span class="app-plat" title="Windows 10 or 11 computer">💻 PC</span>' : "") + "</span>";
+    };
     var row = function (a, name) {
       return '<div class="set-item app-row" data-app="' + a.key + '"><img class="app-logo" src="../assets/img/' + a.logo + '" alt="" width="44" height="44">' +
-        '<span class="set-txt"><b translate="no">' + esc(name) + '</b><span class="faint small app-meta">' + esc(a.about) + "</span>" +
+        '<span class="set-txt"><span class="app-name"><b translate="no">' + esc(name) + "</b>" + plat(a) + '</span><span class="faint small app-meta">' + esc(a.about) + "</span>" +
         '<span class="app-bar hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></span></span><span class="app-act"><span class="faint small">…</span></span></div>';
     };
     el.innerHTML = APPS.map(function (a) { return row(a, a.key === "chat" ? "TigoMeNote Chat" : "TigoMeNote"); }).join("") +

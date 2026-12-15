@@ -147,3 +147,6 @@ button.set-item:hover, a.set-item:hover { background: var(--surface-2); }
 .app-gh { white-space: nowrap; }
 .app-act { gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .app-alt { background: var(--surface-2, rgba(0,0,0,.06)); color: inherit; border: 0; }
+.app-name { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.app-plats { display: inline-flex; gap: 4px; }
+.app-plat { font-size: 11px; font-weight: 650; line-height: 1; padding: 4px 7px; border-radius: 999px; background: var(--surface-2, rgba(0,0,0,.06)); color: var(--muted, inherit); white-space: nowrap; }
