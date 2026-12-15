@@ -1,7 +1,8 @@
 /* TigoMeNote · components/apps-list.js — Settings → "Our apps": logo, version at laki ng bawat app + diretsong ⬇ Download (GitHub Releases)
    TigoMeNote at Chat: galing sa app-version.json (ginagawa ng .github/workflows/apk.yml). Hindi kasama ang "tigo" (nasa loob na ng TigoMeNote).
-   Iba pang app ni Bench (0.11.64): Linis Cleaner, VideokeTana, BlueTimpla — diretsong "releases/latest/download/<file>" sa GitHub;
-     ang version at laki ay galing sa GitHub API (public, walang token); kapag walang APK sa Release → "GitHub" (page ng repo).
+   Iba pang app ni Bench (0.11.64–65): TanawPC (phone + PC), Linis Cleaner, VideokeTana, POS, Agent Editor, Game Booster (Windows), BlueTimpla —
+     diretsong "releases/latest/download/<file>" sa GitHub; ang version at laki ay galing sa GitHub API (public, walang token);
+     kapag walang file sa Release → "GitHub" (page ng repo). May Phone at PC na button kapag dalawa ang file.
    Sa APK: sa loob ng app ang download at install (plugin TmnUpdate, sinusuri ang laki at SHA-256); ang app na bukas ngayon = "This app".
    Sa Android browser: diretsong GitHub link, binubuksan sa Chrome. Sa iPhone: "Android only".
    TMN_APPS_LIST.mount(el) */
@@ -14,10 +15,17 @@
     { key: "chat", logo: "app-chat.png", about: "Messages and calls" },
   ];
   var GH = "https://github.com/";
+  // dl: { os: "android" | "windows", file: pangalan ng asset (o match: RegExp kapag nagbabago ang pangalan) }
+  //   tag: kapag hindi "latest" ang release (hal. apk-latest ng Agent Editor)
   var MORE = [
-    { key: "linis", name: "Linis Cleaner", logo: "app-linis.png", about: "Storage cleaner and file organizer", repo: "sensengutierrez/linis-cleaner", file: "linis-cleaner.apk" },
-    { key: "videoke", name: "VideokeTana", logo: "app-videoketana.png", about: "Home videoke, phone as the mic", repo: "sensengutierrez/VideokeTana", file: "VideokeTana.apk" },
-    { key: "bluetimpla", name: "BlueTimpla", logo: "app-bluetimpla.png", about: "Tune any Bluetooth device", repo: "sensengutierrez/Generic-Bluetooth-device-", file: "" },
+    { key: "tanawpc", name: "TanawPC", logo: "app-tanawpc.png", about: "See and hear your Windows PC from your phone", repo: "sensengutierrez/tanaw-pc",
+      dl: [{ os: "android", file: "TanawPC.apk" }, { os: "windows", file: "TanawPC.exe" }] },
+    { key: "linis", name: "Linis Cleaner", logo: "app-linis.png", about: "Storage cleaner and file organizer", repo: "sensengutierrez/linis-cleaner", dl: [{ os: "android", file: "linis-cleaner.apk" }] },
+    { key: "videoke", name: "VideokeTana", logo: "app-videoketana.png", about: "Home videoke, phone as the mic", repo: "sensengutierrez/VideokeTana", dl: [{ os: "android", file: "VideokeTana.apk" }] },
+    { key: "pos", name: "POS", logo: "app-pos.png", about: "Simple store POS, works offline", repo: "sensengutierrez/tindahan-pos", dl: [{ os: "android", file: "POS.apk" }] },
+    { key: "agent", name: "Agent Editor", logo: "app-agenteditor.png", about: "AI video editor for TikTok and Reels", repo: "sensengutierrez/tiktok-ig-video-agent", tag: "apk-latest", dl: [{ os: "android", file: "agent-editor.apk" }] },
+    { key: "booster", name: "Game Booster", logo: "app-gamebooster.png", about: "Faster games on older Windows PCs", repo: "sensengutierrez/game-booster", dl: [{ os: "windows", match: /-win-x64\.zip$/i }] },
+    { key: "bluetimpla", name: "BlueTimpla", logo: "app-bluetimpla.png", about: "Tune any Bluetooth device", repo: "sensengutierrez/Generic-Bluetooth-device-", dl: [] },
   ];
   var ua = navigator.userAgent, isAndroid = /Android/i.test(ua);
   var isIOS = /iP(hone|ad|od)/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -49,17 +57,46 @@
 
   // Iba pang app: diretsong link agad; idagdag ang version at laki kapag sumagot ang GitHub API
   function more(row, a) {
-    var page = GH + a.repo;
-    var direct = a.file ? page + "/releases/latest/download/" + a.file : "";
-    var show = function (info) { if (info && info.url) paint(row, info); else link(row, page); };
-    show(direct ? { name: a.name, version: "", url: direct, github: direct } : null);
-    fetch("https://api.github.com/repos/" + a.repo + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
+    var page = GH + a.repo, base = page + "/releases/" + (a.tag ? "download/" + a.tag : "latest/download") + "/";
+    var files = a.dl.map(function (d) { return { os: d.os, match: d.match, file: d.file, url: d.file ? base + d.file : "" }; });
+    if (isIOS) files = files.filter(function (f) { return f.os !== "android"; });   // iPhone: walang APK
+    var draw = function (ver) {
+      var act = row.querySelector(".app-act"), ok = files.filter(function (f) { return f.url; });
+      if (!a.dl.length) return link(row, page);
+      if (!ok.length) {   // iPhone at Android-only na app → "Android only"; walang tiyak na pangalan ng file pa (Game Booster) → page ng Releases
+        act.innerHTML = "";
+        if (isIOS && !files.length) act.innerHTML = '<span class="faint small">Android only</span>'; else link(row, page + "/releases");
+        return;
+      }
+      // sukat at version: ang file na bagay sa device (Android sa phone, Windows sa computer)
+      var pick = ok.filter(function (f) { return f.os === (isAndroid ? "android" : "windows"); })[0] || ok[0];
+      if (ver || pick.size) row.querySelector(".app-meta").textContent = (ver ? "Version " + ver : "") + (ver && pick.size ? " · " : "") + (pick.size ? mb(pick.size) : "");
+      act.innerHTML = "";
+      ok.forEach(function (f) {
+        var label = ok.length > 1 ? (f.os === "android" ? "⬇ Phone" : "⬇ PC") : (f.os === "windows" ? "⬇ Windows" : "⬇ Download");
+        if (U && f.os === "android") {   // APK: download + install sa loob ng app
+          var b = document.createElement("button"); b.type = "button"; b.className = "btn btn-primary btn-sm app-dl"; b.textContent = label;
+          b.addEventListener("click", function () { inApp(row, { version: ver, url: f.url, github: f.url, size: f.size || 0, sha256: "" }, b); });
+          act.appendChild(b); return;
+        }
+        var l = document.createElement("a");
+        l.className = "btn btn-sm app-dl " + (f.os === (isAndroid ? "android" : "windows") || ok.length === 1 ? "btn-primary" : "app-alt");
+        l.rel = "noopener"; l.textContent = label; l.title = a.name + (f.os === "windows" ? " for Windows" : " for Android");
+        l.href = isAndroid && !U && f.os === "android" ? chrome(f.url) : f.url;
+        if (U) l.target = "_blank";
+        act.appendChild(l);
+      });
+    };
+    draw("");
+    fetch("https://api.github.com/repos/" + a.repo + "/releases/" + (a.tag ? "tags/" + a.tag : "latest"), { headers: { Accept: "application/vnd.github+json" } })
       .then(function (r) { return r.ok ? r.json() : null; }).then(function (rel) {
         if (!rel) return;
-        var apk = (rel.assets || []).filter(function (x) { return a.file ? x.name === a.file : /\.apk$/i.test(x.name); })[0];
-        if (!apk) return;
-        var ver = String(rel.tag_name || "").replace(/^[a-z]+-v?/i, "");
-        show({ name: a.name, version: ver, size: apk.size, url: apk.browser_download_url, github: apk.browser_download_url, date: (rel.published_at || "").slice(0, 10) });
+        files.forEach(function (f) {
+          var as = (rel.assets || []).filter(function (x) { return f.match ? f.match.test(x.name) : x.name === f.file; })[0];
+          if (as) { f.size = as.size; f.url = as.browser_download_url; }
+        });
+        var ver = a.tag ? "" : String(rel.tag_name || "").replace(/^[a-z]+-v?/i, "").replace(/^v/i, "");
+        draw(ver);
       }).catch(function () {});
   }
   function link(row, page) {

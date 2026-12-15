@@ -145,3 +145,5 @@ button.set-item:hover, a.set-item:hover { background: var(--surface-2); }
 .app-row .app-meta { overflow-wrap: anywhere; white-space: normal; overflow: visible; text-overflow: clip; }
 @media (max-width: 420px) { .app-dl { padding-inline: 12px; } }
 .app-gh { white-space: nowrap; }
+.app-act { gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.app-alt { background: var(--surface-2, rgba(0,0,0,.06)); color: inherit; border: 0; }
